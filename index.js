@@ -1,48 +1,63 @@
 require('dotenv').config();
-const express = require ("express");
-const cors = require ("cors")
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const express = require("express");
+const cors = require("cors");
+const { MongoClient, ServerApiVersion } = require("mongodb");
 
-
-const app = express()
-const port = 3000
+const app = express();
+const port = 3000;
 
 app.use(cors());
 app.use(express.json());
 
-
-
+// Mongo URI (from .env)
 const uri = process.env.MongoDB_URL;
 
-// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+// Create a MongoClient with a MongoClientOptions object
 const client = new MongoClient(uri, {
   serverApi: {
     version: ServerApiVersion.v1,
     strict: true,
     deprecationErrors: true,
-  }
+  },
 });
 
 async function run() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
-    // Send a ping to confirm a successful connection
+
+    const database = client.db("GradlyDataBase");
+    const classCollection = database.collection("classCollection");
+
+    // POST API
+    app.post("/add-class", async (req, res) => {
+      const addClass = req.body;
+      console.log("📩 Received:", addClass);
+      const result = await classCollection.insertOne(addClass);
+      res.send(result);
+    });
+
+    // GET API (test)
+    app.get("/classes", async (req, res) => {
+      const classes = await classCollection.find().toArray();
+      res.send(classes);
+    });
+
+    // Test connection
     await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
-  } finally {
-    // Ensures that the client will close when you finish/error
-    await client.close();
+    console.log("✅ Connected to MongoDB!");
+  } catch (err) {
+    console.error("❌ DB Connection Error:", err);
   }
 }
+
 run().catch(console.dir);
 
+// Root route
+app.get("/", (req, res) => {
+  res.send("🚀 Gradly server is running...");
+});
 
-
-app.get('/', (req, res) => {
-  res.send('Gradly server is runing...')
-})
-
+// Start server
 app.listen(port, () => {
-  console.log(`Gradly app listening on port ${port}`)
-})
+  console.log(`Gradly app listening on port ${port}`);
+});
