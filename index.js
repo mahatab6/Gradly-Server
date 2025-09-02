@@ -1,7 +1,7 @@
-require('dotenv').config();
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 
 const app = express();
 const port = 3000;
@@ -31,7 +31,6 @@ async function run() {
     // POST API
     app.post("/add-class", async (req, res) => {
       const addClass = req.body;
-      console.log("📩 Received:", addClass);
       const result = await classCollection.insertOne(addClass);
       res.send(result);
     });
@@ -40,6 +39,13 @@ async function run() {
     app.get("/classes", async (req, res) => {
       const classes = await classCollection.find().toArray();
       res.send(classes);
+    });
+
+    app.delete("/classes-delete/:id", async (req, res) => {
+      const id = req.params.id;
+
+      const result = await classCollection.deleteOne({ _id: new ObjectId(id) });
+      res.send(result);
     });
 
     // Test connection
