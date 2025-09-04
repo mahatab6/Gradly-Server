@@ -48,6 +48,10 @@ async function run() {
       res.send(result);
     });
 
+    app.patch('/class-infoupdate', async(req, res) =>{
+      
+    })
+
     // Test connection
     await client.db("admin").command({ ping: 1 });
     console.log("✅ Connected to MongoDB!");
