@@ -27,6 +27,7 @@ async function run() {
 
     const database = client.db("GradlyDataBase");
     const classCollection = database.collection("classCollection");
+    const taskCollection = database.collection("taskCollection");
 
     // POST API
     app.post("/add-class", async (req, res) => {
@@ -48,19 +49,32 @@ async function run() {
       res.send(result);
     });
 
-   app.put("/class-infoupdate/:id", async (req, res) => {
-  
-    const id = req.params.id;
-    const updateinfo = req.body;
-    const filter = {_id: new ObjectId(id)};
-    const options = { upsert: true };
-    const updateDoc = {
-      $set: updateinfo
-    }
-    const result = await classCollection.updateOne(filter, updateDoc, options);
-    res.send(result)
-  
-});
+    app.put("/class-infoupdate/:id", async (req, res) => {
+      const id = req.params.id;
+      const updateinfo = req.body;
+      const filter = { _id: new ObjectId(id) };
+      const options = { upsert: true };
+      const updateDoc = {
+        $set: updateinfo,
+      };
+      const result = await classCollection.updateOne(
+        filter,
+        updateDoc,
+        options
+      );
+      res.send(result);
+    });
+
+    app.get("/all-task", async(req, res) =>{
+      const task = await taskCollection.find().toArray();
+      res.send(task);
+    })
+
+    app.post("/added-task", async (req, res) => {
+      const addTask = req.body;
+      const result = await taskCollection.insertOne(addTask);
+      res.send(result);
+    });
 
     // Test connection
     await client.db("admin").command({ ping: 1 });
