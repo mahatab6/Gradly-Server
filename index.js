@@ -48,9 +48,19 @@ async function run() {
       res.send(result);
     });
 
-    app.patch('/class-infoupdate', async(req, res) =>{
-      
-    })
+   app.put("/class-infoupdate/:id", async (req, res) => {
+  
+    const id = req.params.id;
+    const updateinfo = req.body;
+    const filter = {_id: new ObjectId(id)};
+    const options = { upsert: true };
+    const updateDoc = {
+      $set: updateinfo
+    }
+    const result = await classCollection.updateOne(filter, updateDoc, options);
+    res.send(result)
+  
+});
 
     // Test connection
     await client.db("admin").command({ ping: 1 });
