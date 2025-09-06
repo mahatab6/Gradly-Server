@@ -44,7 +44,6 @@ async function run() {
 
     app.delete("/classes-delete/:id", async (req, res) => {
       const id = req.params.id;
-
       const result = await classCollection.deleteOne({ _id: new ObjectId(id) });
       res.send(result);
     });
@@ -73,6 +72,12 @@ async function run() {
     app.post("/added-task", async (req, res) => {
       const addTask = req.body;
       const result = await taskCollection.insertOne(addTask);
+      res.send(result);
+    });
+
+    app.delete("/task-delete/:id", async (req, res) => {
+      const id = req.params.id;
+      const result = await taskCollection.deleteOne({ _id: new ObjectId(id) });
       res.send(result);
     });
 
